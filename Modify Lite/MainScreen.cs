@@ -15,6 +15,7 @@ namespace Modify_Lite
         public MainScreen()
         {
             InitializeComponent();
+            Game.Main.Create_Game();
         }
     }
 }

@@ -12,7 +12,8 @@ namespace Game
     {
         public static void Create_Game()
         {
-           WO.Log("ЗАПУЩЕНО ПРИЛОЖЕНИЕ!");
+            WO.Log("ЗАПУЩЕНО ПРИЛОЖЕНИЕ!");
+
         }
     }
 }

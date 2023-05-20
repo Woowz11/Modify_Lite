@@ -1,10 +1,12 @@
-﻿using Modify_Lite;
+﻿using Modify;
+using Modify_Lite;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Modify;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace Woowz
 {
@@ -111,6 +113,38 @@ namespace Woowz
     }
     internal static class WO
     {
+        public static float Clamp(this float f, float min, float max)
+        {
+            return (f < min) ? min : (f > max ? max : f);
+        }
+        public static float Clamp(this float f, float max)
+        {
+            return (f < 0) ? 0 : (f > max ? max : f);
+        }
+        public static float Clamp(this float f)
+        {
+            return (f < 0) ? 0 : (f > 1 ? 1 : f);
+        }
+        public static float GetRandom()
+        {
+            Random r = new Random();
+            float r1 = (float)r.NextDouble();
+            return r1;
+        }
+        public static ImageSource LoadTileTex(string name)
+        {
+            return LoadTileTexture(name);
+        }
+        public static ImageSource LoadTileTexture(string name)
+        {
+            return LoadImage("Resources/Blocks/" + name);
+        }
+        public static ImageSource LoadImage(string path)
+        {
+            BitmapImage BI = new BitmapImage(new Uri("pack://application:,,,/" + path + ".png"));
+            RenderOptions.SetBitmapScalingMode(BI, BitmapScalingMode.NearestNeighbor);
+            return BI;
+        }
         public static void Write(object messange)
         {
             Log(messange);
@@ -121,7 +155,7 @@ namespace Woowz
         }
         public static void Log(object message)
         {
-            Console.Write(message);
+            Console.WriteLine(message);
         }
     }
 }

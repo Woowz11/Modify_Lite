@@ -22,7 +22,7 @@ namespace Modify_Lite
         public MainWindow()
         {
             InitializeComponent();
-            MO.GenerateGame(new Vector2(39,20));
+            MO.GenerateGame(new Vector2(39,20), this);
         }
     }
 }

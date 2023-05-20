@@ -1,0 +1,16 @@
+F:\MVS\Modify_Lite\Modify Lite\bin\Debug\Modify Lite.exe.config
+F:\MVS\Modify_Lite\Modify Lite\bin\Debug\Modify Lite.exe
+F:\MVS\Modify_Lite\Modify Lite\bin\Debug\Modify Lite.pdb
+F:\MVS\Modify_Lite\Modify Lite\obj\Debug\Modify Lite.csproj.AssemblyReference.cache
+F:\MVS\Modify_Lite\Modify Lite\obj\Debug\Modify Lite.csproj.SuggestedBindingRedirects.cache
+F:\MVS\Modify_Lite\Modify Lite\obj\Debug\MainWindow.g.cs
+F:\MVS\Modify_Lite\Modify Lite\obj\Debug\App.g.cs
+F:\MVS\Modify_Lite\Modify Lite\obj\Debug\Modify Lite_MarkupCompile.cache
+F:\MVS\Modify_Lite\Modify Lite\obj\Debug\Modify Lite_MarkupCompile.lref
+F:\MVS\Modify_Lite\Modify Lite\obj\Debug\MainWindow.baml
+F:\MVS\Modify_Lite\Modify Lite\obj\Debug\Modify Lite.g.resources
+F:\MVS\Modify_Lite\Modify Lite\obj\Debug\Modify_Lite.Properties.Resources.resources
+F:\MVS\Modify_Lite\Modify Lite\obj\Debug\Modify Lite.csproj.GenerateResource.cache
+F:\MVS\Modify_Lite\Modify Lite\obj\Debug\Modify Lite.csproj.CoreCompileInputs.cache
+F:\MVS\Modify_Lite\Modify Lite\obj\Debug\Modify Lite.exe
+F:\MVS\Modify_Lite\Modify Lite\obj\Debug\Modify Lite.pdb

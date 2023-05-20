@@ -5,8 +5,14 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Modify_Lite"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
-        
+        Title="Modify Lite" Height="450" Width="800" WindowStyle="ThreeDBorderWindow" ResizeMode="CanResize">
+    <Grid x:Name="MainGrid" Background="Gray">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="0*"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Grid x:Name="GameGrid" Background="Black" Grid.ColumnSpan="2" HorizontalAlignment="Left" Margin="166,10,0,0" VerticalAlignment="Top" Height="317" Width="624">
+            <Image HorizontalAlignment="Left" VerticalAlignment="Top" Width="48" Height="48" Panel.ZIndex="8" Source="/test.png" Stretch="Uniform" Margin="-16,-16,0,0" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+        </Grid>
     </Grid>
 </Window>

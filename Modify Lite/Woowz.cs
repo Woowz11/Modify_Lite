@@ -44,35 +44,35 @@ namespace Woowz
             set { y = value; }
         }
 
-        public Vector2 Minus
+        public static Vector2 Minus
         {
             get { return new Vector2(-1); }
         }
-        public Vector2 One
+        public static Vector2 One
         {
             get { return new Vector2(1); }
         }
-        public Vector2 Right
+        public static Vector2 Right
         {
             get { return new Vector2(1, 0); }
         }
-        public Vector2 Left
+        public static Vector2 Left
         {
             get { return new Vector2(0, 1); }
         }
-        public Vector2 RightMinus
+        public static Vector2 RightMinus
         {
             get { return new Vector2(-1, 0); }
         }
-        public Vector2 LeftMinus
+        public static Vector2 LeftMinus
         {
             get { return new Vector2(0, -1); }
         }
-        public Vector2 Two
+        public static Vector2 Two
         {
             get { return new Vector2(2); }
         }
-        public Vector2 Zero
+        public static Vector2 Zero
         {
             get { return new Vector2(0); }
         }
@@ -112,7 +112,7 @@ namespace Woowz
         }
     }
     internal static class WO
-    {
+    {   
         public static float Clamp(this float f, float min, float max)
         {
             return (f < min) ? min : (f > max ? max : f);

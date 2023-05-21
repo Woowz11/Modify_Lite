@@ -22,6 +22,7 @@ namespace Modify_Lite
         public MainWindow()
         {
             InitializeComponent();
+            MO.LoadTilesInGame();
             MO.GenerateGame(new Vector2(39,20), this);
         }
     }

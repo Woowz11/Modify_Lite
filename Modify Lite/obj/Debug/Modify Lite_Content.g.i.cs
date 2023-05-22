@@ -8,6 +8,8 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("resources/blocks/empty.png")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("resources/blocks/dirt.png")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("resources/blocks/error.png")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("resources/blocks/water.png")]
 
 

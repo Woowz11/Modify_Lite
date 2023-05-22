@@ -1,12 +1,18 @@
 ﻿using Modify_Lite;
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Resources;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Woowz;
 
 namespace Modify
@@ -20,21 +26,26 @@ namespace Modify
     {
         public Tile_Phyisc Physic;
         public string Name = "new tile";
-        bool Background;
-        public static Tile_Properties New(string name, bool Background)
+        public List<ImageSource> Textures = new List<ImageSource>();
+        public string Texture = "test";
+        public bool Background;
+        public float BackgroundOpacity = 0.5f; /*от 1 до 0, 1=текстура полностью не прозрачна*/
+        public static Tile_Properties New(string name, bool Background, string texture)
         {
-            WO.Log("Tile Created! ["+name+"]");
+            WO.Log("Tile Created! [" + name + "]"+(Background:" [Background]",""));
             Tile_Properties TP = new Tile_Properties(name, Background);
             MO.All_Tiles_In_Game.Add(TP);
+            TP.Texture = texture.ToLower();
             return TP;
         }
-        public static Tile_Properties Clone(Tile_Properties TP, string name, bool Background)
+        public static Tile_Properties Clone(Tile_Properties TP, string name, bool Background, string texture)
         {
-            WO.Log("Tile Created! ["+name+"]");
+            WO.Log("Tile Created! [" + name + "]"+(Background:" [Background]",""));
             Tile_Properties TP_ = (Tile_Properties)TP.MemberwiseClone();
             TP_.Name = name;
             TP_.Background = Background;
             MO.All_Tiles_In_Game.Add(TP_);
+            TP_.Texture = texture.ToLower();
             return TP_;
         }
         public Tile_Properties(string Name, bool Background = false)
@@ -47,10 +58,32 @@ namespace Modify
     {
         public Vector2 Position;
         public Tile_Properties Properties;
+        public Image ImageTile;
         public Tile_Info(Tile_Properties P, Vector2 position)
         {
             this.Position = (position == null ? Vector2.Zero : position);
             this.Properties = P;
+        }
+        public bool Background
+        {
+            get { return Properties.Background; }
+            set { Properties.Background = value; }
+        }
+
+        public void Set(Tile_Properties TP)
+        {
+            Properties = TP;
+        }
+
+        public void UpdateTexture()
+        {
+            bool ItsBackground = Properties.Background;
+            if (ItsBackground)
+            {
+                ImageTile.Opacity = MO.GetTile(Position, false).Properties.BackgroundOpacity;/*узнать как тут прозрачно или нет*/
+                MO.LoadTileTexture(this);
+            }
+
         }
     }
     internal static class MO
@@ -60,6 +93,26 @@ namespace Modify
         public static List<Tile_Info> All_Tiles_Background = new List<Tile_Info>();
         public static Vector2 MapSize;
 
+        public static Vector2 GetPosition(this Tile_Info TI)
+        {
+            return TI.Position;
+        }
+        public static Tile_Info ChangePosition(this Tile_Info TI, Vector2 Position, Tile_Properties ReplaceToThis = null)
+        {
+            Tile_Info TI_2 = GetTile(Position, TI.Background);
+            Tile_Properties TP_Save = TI.Properties;
+            Tile_Properties TP_2_Save = TI_2.Properties;
+            TI_2.Set(TP_Save);
+            TI.Set((ReplaceToThis == null ? TP_2_Save : ReplaceToThis));
+            LoadTileTexture(TI);
+            LoadTileTexture(TI_2);
+            return TI_2;
+        }
+        public static Tile_Info GetTile(Vector2 Position, bool Background = false)
+        {
+            List<Tile_Info> LTF = (Background ? All_Tiles_Background : All_Tiles);
+            return LTF[Position.xi + Position.yi];
+        }
         public static Tile_Properties GetTileInFiles(string name)
         {
             foreach (Tile_Properties tile in All_Tiles_In_Game)
@@ -72,15 +125,61 @@ namespace Modify
             WO.Log("Tiled not found! [" + name + "]");
             return null;
         }
+        public static void LoadTileTexture(Tile_Info TI)
+        {
+            TI.ImageTile.Source = TI.Properties.Textures[new Random().Next(0,TI.Properties.Textures.Count-1)];
+        }
+        public static Dictionary<string, ImageSource> GetAllTexturesInFiles()
+        {
+            Dictionary<string, ImageSource> LIS = new Dictionary<string, ImageSource>();
+            List<UnmanagedMemoryStream> Files = WO.GetAllResources<UnmanagedMemoryStream>("resources/blocks/");
+            List<string> FilesN = WO.GetAllResourcesNames("resources/blocks/");
 
+            for (int i = 0; i < Files.Count; i++)
+            {
+                UnmanagedMemoryStream UMS = Files[i];
+                string name = FilesN[i];
+                MemoryStream ms1 = new MemoryStream();
+                UMS.CopyTo(ms1);
+                BitmapImage bmi = new BitmapImage();
+                bmi.BeginInit();
+                bmi.StreamSource = new MemoryStream(ms1.ToArray());
+                bmi.EndInit();
+                LIS.Add(name.Replace("resources/blocks/", "").Replace(".png", ""), bmi);
+            }
+
+            return LIS;
+        }
+        public static void LoadToTilesTextures()
+        {
+            Dictionary<string, ImageSource> LIS = GetAllTexturesInFiles();
+            foreach (Tile_Properties tile in All_Tiles_In_Game)
+            {
+                string texture = (tile.Texture.IsEmpty() ? "error" : tile.Texture);
+                List<ImageSource> IS = new List<ImageSource>();
+                for (int i = 0; i < LIS.Count; i++)
+                {
+                    string name = LIS.Keys.ElementAt(i);
+
+                    if (tile.Texture == name.Replace("0", "").Replace("1", "").Replace("2", "").Replace("3", "").Replace("4", "").Replace("5", "").Replace("6", "").Replace("7", "").Replace("8", "").Replace("9", ""))
+                    {
+                        IS.Add(LIS.Values.ElementAt(i));
+                    }
+                }
+                tile.Textures = IS;
+            }
+            WO.Log("All Textures Loaded to Tiles!");
+        }
         #region Tile Generation to Files
         public static void LoadTilesInGame()
         {
-            Tile_Properties TP_Empty = Tile_Properties.New("Empty", false);
-            Tile_Properties TP_Vacuum = Tile_Properties.New("Vacuum", true);
+            Tile_Properties TP_Empty = Tile_Properties.New("Empty", false, "empty");
+            Tile_Properties TP_Vacuum = Tile_Properties.New("Vacuum", true, "empty");
 
-            Tile_Properties TP_Dirt = Tile_Properties.Clone(GetTileInFiles("Empty"),"Dirt",false);
-            Tile_Properties TP_Water = Tile_Properties.Clone(GetTileInFiles("Vacuum"),"Water",true);
+            Tile_Properties TP_Dirt = Tile_Properties.Clone(GetTileInFiles("Empty"), "Dirt", false, "dirt");
+            Tile_Properties TP_Water = Tile_Properties.Clone(GetTileInFiles("Vacuum"), "Water", true, "water");
+
+            LoadToTilesTextures();
             WO.Log("Tiled generated!");
         }
         #endregion
@@ -100,23 +199,24 @@ namespace Modify
         {
             float x = -16 + Position.x;
             float y = -16 + Position.y;
-            Image Tile = new Image() { Name = "x_" + Position.x + "_y_" + Position.y + "_itsbackground_" + (Back ? "true" : "false"), Height = 48, Width = 48 };
+            Image Tile = new Image() { Name = "x_" + (Position.x / 16) + "_y_" + (Position.y / 16) + "_itsbackground_" + (Back ? "true" : "false"), Height = 48, Width = 48 };
             Tile.Margin = new System.Windows.Thickness(x, y, 0, 0);
             Tile.HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
             Tile.VerticalAlignment = System.Windows.VerticalAlignment.Top;
             MG.Children.Add(Tile);
 
-            Panel.SetZIndex(Tile, (int)(Position.x + Position.y * (Back ? -1 : 1)));
-
+            Panel.SetZIndex(Tile, (int)(Position.x + Position.y * (Back ? 1 : -1)));
+            Tile_Info TI = new Tile_Info(GetTileInFiles(Back ? "Vacuum" : "Empty"), new Vector2(Position.x / 16, Position.y / 16));
+            TI.ImageTile = Tile;
             if (Back)
             {
-                All_Tiles_Background.Add(new Tile_Info(GetTileInFiles("Vacuum"),Position));
+                All_Tiles_Background.Add(TI);
             }
             else
             {
-                All_Tiles.Add(new Tile_Info(GetTileInFiles("Empty"),Position));
+                All_Tiles.Add(TI);
             }
-            Tile.Source = (WO.GetRandom() > 0.5f ? WO.LoadTileTex("test") : WO.LoadTileTex("empty"));
+            TI.UpdateTexture();
         }
         public static void CreateGameTile(Vector2 Position, Grid MG)
         {

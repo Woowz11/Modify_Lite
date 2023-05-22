@@ -1,8 +1,12 @@
 ﻿using Modify;
 using Modify_Lite;
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Reflection;
+using System.Resources;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Media;
@@ -112,7 +116,7 @@ namespace Woowz
         }
     }
     internal static class WO
-    {   
+    {
         public static float Clamp(this float f, float min, float max)
         {
             return (f < min) ? min : (f > max ? max : f);
@@ -131,6 +135,10 @@ namespace Woowz
             float r1 = (float)r.NextDouble();
             return r1;
         }
+        public static bool IsEmpty(this string s)
+        {
+            return ((s == null) || (s == "") || (s == string.Empty));
+        }
         public static ImageSource LoadTileTex(string name)
         {
             return LoadTileTexture(name);
@@ -138,6 +146,66 @@ namespace Woowz
         public static ImageSource LoadTileTexture(string name)
         {
             return LoadImage("Resources/Blocks/" + name);
+        }
+        public static List<string> GetAllResourcesNames(string str = null)
+        {
+            List<string> FilesNames = new List<string>();
+            var rm = new ResourceManager(Assembly.GetExecutingAssembly().GetName().Name + ".g", Assembly.GetExecutingAssembly());
+            try
+            {
+                var list = rm.GetResourceSet(CultureInfo.CurrentCulture, true, true);
+                foreach (DictionaryEntry item in list)
+                {
+                    if (str == null)
+                    {
+                        FilesNames.Add((string)item.Key);
+                    }
+                    else
+                    {
+                        if (item.Key.ToString().Have(str))
+                        {
+                            FilesNames.Add((string)item.Key);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                rm.ReleaseAllResources();
+            }
+            return FilesNames;
+        }
+        public static bool Have(this string osnova, string have)
+        {
+            return osnova.Contains(have);
+        }
+        public static List<T> GetAllResources<T>(string str = null)
+        {
+            List<T> Files = new List<T>();
+            var rm = new ResourceManager(Assembly.GetExecutingAssembly().GetName().Name + ".g", Assembly.GetExecutingAssembly());
+            try
+            {
+                var list = rm.GetResourceSet(CultureInfo.CurrentCulture, true, true);
+                foreach (DictionaryEntry item in list)
+                {
+                    if (str != null)
+                    {
+                        if (item.Key.ToString().Have(str))
+                        {
+                            Files.Add((T)item.Value);
+                        }
+                    }
+                    else
+                    {
+                        Files.Add((T)item.Value);
+                    }
+                }
+            }
+            finally
+            {
+                rm.ReleaseAllResources();
+            }
+            return Files;
         }
         public static ImageSource LoadImage(string path)
         {

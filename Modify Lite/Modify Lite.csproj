@@ -110,5 +110,14 @@
     <Resource Include="Resources\Blocks\error.png" />
     <Resource Include="Resources\Blocks\water.png" />
   </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\empty.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\test.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\Blocks\dirt1.png" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

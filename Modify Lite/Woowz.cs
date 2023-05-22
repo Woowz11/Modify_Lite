@@ -9,6 +9,9 @@ using System.Reflection;
 using System.Resources;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -117,13 +120,50 @@ namespace Woowz
     }
     internal static class WO
     {
+        public static bool MousePressed(MouseButton MB)
+        {
+            bool returnthis = false;
+            if (Application.Current != null)
+            {
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    if (MB == MouseButton.Left) {returnthis = (Mouse.LeftButton == MouseButtonState.Pressed); }
+                    if (MB == MouseButton.Right) { returnthis = (Mouse.RightButton == MouseButtonState.Pressed); }
+                    if (MB == MouseButton.Middle) { returnthis = (Mouse.MiddleButton == MouseButtonState.Pressed); }
+                    if (MB == MouseButton.XButton1) { returnthis = (Mouse.XButton1 == MouseButtonState.Pressed); }
+                    if (MB == MouseButton.XButton2) { returnthis = (Mouse.XButton2 == MouseButtonState.Pressed); }
+                });
+            }
+
+            return returnthis;
+        }
+        public static bool MouseReleased(MouseButton MB)
+        {
+            bool returnthis = false;
+            if (Application.Current != null)
+            {
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    if (MB == MouseButton.Left) { returnthis = (Mouse.LeftButton == MouseButtonState.Released); }
+                    if (MB == MouseButton.Right) { returnthis = (Mouse.RightButton == MouseButtonState.Released); }
+                    if (MB == MouseButton.Middle) { returnthis = (Mouse.MiddleButton == MouseButtonState.Released); }
+                    if (MB == MouseButton.XButton1) { returnthis = (Mouse.XButton1 == MouseButtonState.Released); }
+                    if (MB == MouseButton.XButton2) { returnthis = (Mouse.XButton2 == MouseButtonState.Released); }
+                });
+            }
+            return returnthis;
+        }
         public static float Clamp(this float f, float min, float max)
         {
             return (f < min) ? min : (f > max ? max : f);
         }
         public static float Clamp(this float f, float max)
         {
-            return (f < 0) ? 0 : (f > max ? max : f);
+            return f > max ? max : f;
+        }
+        public static float ClampMin(this float f, float min)
+        {
+            return (f < min) ? min : f;
         }
         public static float Clamp(this float f)
         {

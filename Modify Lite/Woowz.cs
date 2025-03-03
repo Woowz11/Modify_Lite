@@ -83,7 +83,10 @@ namespace Woowz
         {
             get { return new Vector2(0); }
         }
-
+        public override string ToString()
+        {
+            return "["+x+"/"+y+"]";
+        }
         public Vector2(float xy)
         {
             this.x = xy;

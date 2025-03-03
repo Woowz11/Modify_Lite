@@ -32,7 +32,7 @@ namespace Modify
         public List<ImageSource> Textures = new List<ImageSource>();
         public string Texture = "test";
         public bool Background;
-        public float BackgroundOpacity = 0.5f; /*от 1 до 0, 1=текстура полностью не прозрачна*/
+        public float BackgroundOpacity = 0.5f; /*от 1 до 0, 1=текстура полностью прозрачна*/
         public static Tile_Properties New(string name, bool Background, string texture)
         {
             WO.Log("Tile Created! [" + name.ToUpper() + "]" + (Background ? " [Background]" : ""));
@@ -89,17 +89,22 @@ namespace Modify
             Properties = TP.Properties;
             Temperature = TP.Temperature;
             UpdateTexture();
+
         }
 
-        public void UpdateTexture()
+        public void UpdateTexture(bool heibhor = false)
         {
+
             bool ItsBackground = Properties.Background;
             if (ItsBackground)
             {
-                ImageTile.Opacity = MO.GetTile(Position, false).Properties.BackgroundOpacity;/*узнать как тут прозрачно или нет*/
+                ImageTile.Opacity = 1 - MO.GetTile(Position, false).Properties.BackgroundOpacity.Clamp();
             }
             MO.LoadTileTexture(this);
-
+            if (!heibhor)
+            {
+                MO.GetTile(Position, !Background).UpdateTexture(true);
+            }
         }
     }
     internal static class MO
@@ -122,9 +127,9 @@ namespace Modify
             Selected[1] = GetTile(pos, false);
         }
 
-        public static void MousePressedEvent()
+        public static void MousePressedEvent(MouseButton MB)
         {
-            SetTile(MousePosition, GetTileInFiles("Dirt"));
+            SetTile(MousePosition, (MB == MouseButton.Left ? GetTileInFiles("Dirt") : GetTileInFiles("Water")));
         }
 
         public static Vector2 GetPosition(this Tile_Info TI)
@@ -223,6 +228,7 @@ namespace Modify
             Tile_Properties TP_Vacuum = Tile_Properties.New("VACUUM", true, "empty");
 
             Tile_Properties TP_Dirt = Tile_Properties.Clone(GetTileInFiles("EMPTY"), "DIRT", false, "dirt");
+            TP_Dirt.BackgroundOpacity = 0.8f;
             Tile_Properties TP_Water = Tile_Properties.Clone(GetTileInFiles("VACUUM"), "WATER", true, "water");
 
             LoadToTilesTextures();
@@ -275,14 +281,17 @@ namespace Modify
             {
                 All_Tiles.Add(TI);
             }
-            TI.UpdateTexture();
+            TI.UpdateTexture(true);
         }
         public static void Update(object source, EventArgs e)
         {
             if (WO.MousePressed(MouseButton.Left))
             {
-                WO.Log("press "+DateTime.Now);
-                MousePressedEvent();
+                MousePressedEvent(MouseButton.Left);
+            }
+            if (WO.MousePressed(MouseButton.Right))
+            {
+                MousePressedEvent(MouseButton.Right);
             }
         }
         public static void CreateGameTile(Vector2 Position, Grid MG)
@@ -291,7 +300,7 @@ namespace Modify
             CreateGameTileOne(Position, MG, true);
             CreateMouseTiles(Position, MG);
             DispatcherTimer timer = new DispatcherTimer();
-            timer.Interval = new TimeSpan(0,0,0,0,1);
+            timer.Interval = new TimeSpan(0, 0, 0, 0, 1);
             timer.Tick += Update;
             timer.Start();
         }
